@@ -1,0 +1,2978 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📊 Dashboard - Bank Sampah Hijau</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      /* === VARIABLES & RESET === */
+      :root {
+        --primary: #00a86b;
+        --primary-dark: #008f5c;
+        --primary-light: #00c17a;
+        --secondary: #ff9f43;
+        --accent: #2ecc71;
+        --dark: #2c3e50;
+        --light: #ecf0f1;
+        --white: #ffffff;
+        --gradient: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        --gradient-secondary: linear-gradient(135deg, var(--secondary) 0%, #ffbe76 100%);
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.15);
+        --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --glass-border: rgba(255, 255, 255, 0.2);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        color: var(--dark);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5 {
+        font-family: "Montserrat", sans-serif;
+        font-weight: 700;
+      }
+
+      /* === LOADING SCREEN === */
+      .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--gradient);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.5s ease;
+      }
+
+      .loading-logo {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 30px;
+        animation: pulse 2s infinite;
+      }
+
+      .loading-logo i {
+        font-size: 3rem;
+        color: var(--white);
+      }
+
+      .loading-text {
+        color: var(--white);
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+
+      .loading-bar {
+        width: 300px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .loading-progress {
+        height: 100%;
+        background: var(--white);
+        width: 0%;
+        border-radius: 2px;
+        transition: width 0.3s ease;
+      }
+
+      /* === DASHBOARD LAYOUT === */
+      .dashboard-container {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+      }
+
+      /* === SIDEBAR === */
+      .sidebar {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-right: 1px solid var(--glass-border);
+        padding: 30px 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow);
+        z-index: 100;
+      }
+
+      .sidebar-header {
+        padding: 0 25px 30px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .logo-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--gradient);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 1.5rem;
+      }
+
+      .logo-text h2 {
+        font-size: 1.4rem;
+        color: var(--dark);
+        line-height: 1.2;
+      }
+
+      .logo-text span {
+        color: var(--primary);
+      }
+
+      .logo-text p {
+        font-size: 0.85rem;
+        color: #5a6c7d;
+      }
+
+      .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: rgba(0, 168, 107, 0.05);
+        border-radius: 15px;
+        transition: var(--transition);
+      }
+
+      .user-profile:hover {
+        background: rgba(0, 168, 107, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .user-avatar {
+        width: 50px;
+        height: 50px;
+        background: var(--gradient);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .user-info h4 {
+        font-size: 1rem;
+        color: var(--dark);
+        margin-bottom: 3px;
+      }
+
+      .user-info p {
+        font-size: 0.85rem;
+        color: var(--primary);
+        font-weight: 500;
+      }
+
+      /* Navigation */
+      .nav-menu {
+        padding: 0 20px;
+      }
+
+      .nav-item {
+        list-style: none;
+        margin-bottom: 5px;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 20px;
+        color: #5a6c7d;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: var(--transition);
+        font-weight: 500;
+      }
+
+      .nav-link i {
+        width: 20px;
+        text-align: center;
+        font-size: 1.2rem;
+      }
+
+      .nav-link:hover {
+        background: rgba(0, 168, 107, 0.05);
+        color: var(--primary);
+        transform: translateX(5px);
+      }
+
+      .nav-link.active {
+        background: var(--gradient);
+        color: var(--white);
+        box-shadow: 0 5px 15px rgba(0, 168, 107, 0.2);
+      }
+
+      .nav-link.active:hover {
+        transform: none;
+      }
+
+      .nav-badge {
+        margin-left: auto;
+        background: var(--secondary);
+        color: var(--white);
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      /* Logout Button */
+      .logout-btn {
+        margin: 30px 25px 0;
+        width: calc(100% - 50px);
+        padding: 15px;
+        background: rgba(231, 76, 60, 0.1);
+        border: none;
+        border-radius: 12px;
+        color: #e74c3c;
+        font-family: "Poppins", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .logout-btn:hover {
+        background: #e74c3c;
+        color: var(--white);
+        transform: translateY(-2px);
+      }
+
+      /* === MAIN CONTENT === */
+      .main-content {
+        padding: 30px;
+        overflow-y: auto;
+        max-height: 100vh;
+      }
+
+      /* Header */
+      .content-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .page-title h1 {
+        font-size: 2.2rem;
+        color: var(--dark);
+        margin-bottom: 10px;
+      }
+
+      .page-title p {
+        color: #5a6c7d;
+        font-size: 1.1rem;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .notification-btn {
+        position: relative;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dark);
+        cursor: pointer;
+        transition: var(--transition);
+        backdrop-filter: blur(10px);
+      }
+
+      .notification-btn:hover {
+        background: var(--primary);
+        color: var(--white);
+        transform: translateY(-2px);
+      }
+
+      .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: var(--secondary);
+        color: var(--white);
+        font-size: 0.7rem;
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+
+      /* === DASHBOARD SECTIONS === */
+      .dashboard-section {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .dashboard-section.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* === WELCOME SECTION === */
+      .welcome-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .welcome-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: var(--gradient);
+      }
+
+      .welcome-content h2 {
+        font-size: 2rem;
+        color: var(--dark);
+        margin-bottom: 15px;
+      }
+
+      .welcome-content h2 span {
+        color: var(--primary);
+      }
+
+      .welcome-content p {
+        color: #5a6c7d;
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin-bottom: 25px;
+      }
+
+      .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+      }
+
+      .stat-item {
+        text-align: center;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 15px;
+        transition: var(--transition);
+      }
+
+      .stat-item:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow);
+      }
+
+      .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(0, 168, 107, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        color: var(--primary);
+        font-size: 1.5rem;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--dark);
+        line-height: 1;
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        color: #5a6c7d;
+      }
+
+      /* === STATS GRID === */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-hover);
+      }
+
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--gradient);
+      }
+
+      .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+
+      .stat-title h3 {
+        font-size: 1.2rem;
+        color: var(--dark);
+        margin-bottom: 5px;
+      }
+
+      .stat-title p {
+        color: #5a6c7d;
+        font-size: 0.9rem;
+      }
+
+      .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .trend-up {
+        color: var(--primary);
+      }
+
+      .trend-down {
+        color: #e74c3c;
+      }
+
+      .stat-chart {
+        height: 150px;
+        margin-top: 20px;
+      }
+
+      /* === CHARTS SECTION === */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      .chart-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+
+      .chart-header h3 {
+        font-size: 1.3rem;
+        color: var(--dark);
+      }
+
+      .chart-container {
+        height: 250px;
+        position: relative;
+      }
+
+      /* === RECENT ACTIVITY === */
+      .activity-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        margin-bottom: 40px;
+      }
+
+      .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+
+      .activity-header h3 {
+        font-size: 1.3rem;
+        color: var(--dark);
+      }
+
+      .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 15px;
+        transition: var(--transition);
+      }
+
+      .activity-item:hover {
+        background: var(--white);
+        transform: translateX(5px);
+      }
+
+      .activity-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(0, 168, 107, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1.2rem;
+      }
+
+      .activity-content h4 {
+        font-size: 1rem;
+        color: var(--dark);
+        margin-bottom: 5px;
+      }
+
+      .activity-content p {
+        color: #5a6c7d;
+        font-size: 0.9rem;
+      }
+
+      .activity-time {
+        margin-left: auto;
+        color: #5a6c7d;
+        font-size: 0.85rem;
+      }
+
+      /* === JUAL SAMPAH SECTION === */
+      .sell-guide {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+      }
+
+      .guide-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+      }
+
+      .guide-step {
+        text-align: center;
+        padding: 30px 20px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 15px;
+        transition: var(--transition);
+        position: relative;
+      }
+
+      .guide-step:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow);
+      }
+
+      .step-number {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 40px;
+        background: var(--gradient);
+        color: var(--white);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 1.2rem;
+      }
+
+      .step-icon {
+        width: 70px;
+        height: 70px;
+        background: rgba(0, 168, 107, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: var(--primary);
+        font-size: 2rem;
+      }
+
+      .guide-step h4 {
+        margin-bottom: 10px;
+        color: var(--dark);
+      }
+
+      /* Sell Form */
+      .sell-form-container {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        margin-bottom: 40px;
+      }
+
+      .form-section {
+        margin-bottom: 30px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .form-section:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .form-section h3 {
+        font-size: 1.3rem;
+        color: var(--dark);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .form-section h3 i {
+        color: var(--primary);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--dark);
+        font-weight: 500;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e0e6ed;
+        border-radius: 12px;
+        font-family: "Poppins", sans-serif;
+        font-size: 1rem;
+        transition: var(--transition);
+        background: var(--white);
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 168, 107, 0.1);
+      }
+
+      .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .input-with-icon {
+        position: relative;
+      }
+
+      .input-icon {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #5a6c7d;
+      }
+
+      .sampah-items {
+        background: rgba(0, 168, 107, 0.05);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+      }
+
+      .sampah-item {
+        background: var(--white);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        border: 1px solid #e0e6ed;
+      }
+
+      .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .item-header h4 {
+        color: var(--dark);
+      }
+
+      .remove-item {
+        background: #ffeaea;
+        color: #e74c3c;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .remove-item:hover {
+        background: #e74c3c;
+        color: var(--white);
+      }
+
+      .item-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .add-item-btn {
+        background: transparent;
+        color: var(--primary);
+        border: 2px dashed var(--primary);
+        padding: 15px;
+        border-radius: 12px;
+        font-family: "Poppins", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .add-item-btn:hover {
+        background: rgba(0, 168, 107, 0.1);
+      }
+
+      .summary-card {
+        background: linear-gradient(135deg, rgba(0, 168, 107, 0.1) 0%, rgba(46, 204, 113, 0.1) 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-top: 30px;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .summary-row:last-child {
+        border-bottom: none;
+      }
+
+      .summary-label {
+        color: var(--dark);
+        font-weight: 500;
+      }
+
+      .summary-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 15px 30px;
+        border-radius: 12px;
+        font-family: "Poppins", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: none;
+        font-size: 1rem;
+      }
+
+      .btn-primary {
+        background: var(--gradient);
+        color: var(--white);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 168, 107, 0.3);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+      }
+
+      .btn-secondary:hover {
+        background: var(--primary);
+        color: var(--white);
+      }
+
+      .btn-whatsapp {
+        background: #25d366;
+        color: var(--white);
+      }
+
+      .btn-whatsapp:hover {
+        background: #128c7e;
+        transform: translateY(-3px);
+      }
+
+      /* === RIWAYAT TRANSAKSI === */
+      .filter-section {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow);
+      }
+
+      .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+
+      .transactions-table-container {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        overflow-x: auto;
+      }
+
+      .transactions-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .transactions-table th {
+        text-align: left;
+        padding: 15px;
+        background: rgba(0, 168, 107, 0.1);
+        color: var(--dark);
+        font-weight: 600;
+        border-bottom: 2px solid var(--primary);
+      }
+
+      .transactions-table td {
+        padding: 15px;
+        border-bottom: 1px solid #e0e6ed;
+      }
+
+      .transactions-table tr:hover {
+        background: rgba(0, 168, 107, 0.05);
+      }
+
+      .status-badge {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .status-selesai {
+        background: rgba(46, 204, 113, 0.1);
+        color: var(--primary);
+      }
+
+      .status-proses {
+        background: rgba(255, 159, 67, 0.1);
+        color: var(--secondary);
+      }
+
+      .status-pending {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+      }
+
+      /* === POIN & REWARD === */
+      .points-display {
+        text-align: center;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        padding: 50px 30px;
+        border-radius: 20px;
+        color: var(--white);
+        margin-bottom: 40px;
+      }
+
+      .points-value {
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+
+      .points-label {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .rewards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 25px;
+      }
+
+      .reward-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        text-align: center;
+      }
+
+      .reward-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-hover);
+      }
+
+      .reward-card.featured {
+        border: 2px solid var(--secondary);
+        position: relative;
+      }
+
+      .featured-badge {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--gradient-secondary);
+        color: var(--white);
+        padding: 5px 20px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .reward-icon {
+        width: 70px;
+        height: 70px;
+        background: rgba(0, 168, 107, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: var(--primary);
+        font-size: 2rem;
+      }
+
+      .reward-points {
+        display: inline-block;
+        background: var(--gradient);
+        color: var(--white);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .reward-card h4 {
+        margin-bottom: 10px;
+        color: var(--dark);
+      }
+
+      .reward-card p {
+        color: #5a6c7d;
+        margin-bottom: 20px;
+      }
+
+      /* === PROFIL === */
+      .profile-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        margin-bottom: 40px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .profile-avatar {
+        width: 120px;
+        height: 120px;
+        background: var(--gradient);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 3rem;
+        font-weight: 600;
+      }
+
+      .profile-info h2 {
+        font-size: 2rem;
+        color: var(--dark);
+        margin-bottom: 10px;
+      }
+
+      .profile-info p {
+        color: #5a6c7d;
+        margin-bottom: 5px;
+      }
+
+      .member-badge {
+        display: inline-block;
+        background: rgba(0, 168, 107, 0.1);
+        color: var(--primary);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+
+      .profile-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+      }
+
+      .detail-section h3 {
+        font-size: 1.3rem;
+        color: var(--dark);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary);
+      }
+
+      .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .detail-item:last-child {
+        border-bottom: none;
+      }
+
+      .detail-label {
+        color: #5a6c7d;
+        font-weight: 500;
+      }
+
+      .detail-value {
+        color: var(--dark);
+        font-weight: 600;
+      }
+
+      .edit-profile-btn {
+        margin-top: 40px;
+        display: flex;
+        justify-content: center;
+      }
+
+      /* === WHATSAPP FLOATING BUTTON === */
+      .whatsapp-float {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 70px;
+        height: 70px;
+        background: #25d366;
+        color: var(--white);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        text-decoration: none;
+        box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
+        z-index: 1000;
+        transition: var(--transition);
+        animation: pulse 2s infinite;
+      }
+
+      .whatsapp-float:hover {
+        background: #128c7e;
+        transform: scale(1.1);
+        box-shadow: 0 12px 30px rgba(37, 211, 102, 0.4);
+      }
+
+      .whatsapp-float::after {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: inherit;
+        z-index: -1;
+        animation: pulse-ring 1.5s infinite;
+      }
+
+      @keyframes pulse-ring {
+        0% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: scale(1.5);
+          opacity: 0;
+        }
+      }
+
+      /* === RESPONSIVE DESIGN === */
+      @media (max-width: 1200px) {
+        .dashboard-container {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: fixed;
+          left: -280px;
+          transition: var(--transition);
+          z-index: 1000;
+        }
+
+        .sidebar.active {
+          left: 0;
+        }
+
+        .sidebar-toggle {
+          display: block;
+          position: fixed;
+          top: 20px;
+          left: 20px;
+          z-index: 1001;
+          background: var(--gradient);
+          color: var(--white);
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.5rem;
+          cursor: pointer;
+          box-shadow: var(--shadow);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          padding: 20px;
+        }
+
+        .stats-grid,
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .welcome-card,
+        .sell-form-container,
+        .transactions-table-container {
+          padding: 25px;
+        }
+
+        .action-buttons {
+          flex-direction: column;
+        }
+
+        .btn {
+          width: 100%;
+        }
+
+        .profile-header {
+          flex-direction: column;
+          text-align: center;
+        }
+
+        .whatsapp-float {
+          bottom: 20px;
+          right: 20px;
+          width: 60px;
+          height: 60px;
+          font-size: 1.8rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .content-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 20px;
+        }
+
+        .header-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .page-title h1 {
+          font-size: 1.8rem;
+        }
+      }
+
+      /* === UTILITY CLASSES === */
+      .hidden {
+        display: none !important;
+      }
+
+      .text-primary {
+        color: var(--primary) !important;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .mb-20 {
+        margin-bottom: 20px;
+      }
+
+      .mb-30 {
+        margin-bottom: 30px;
+      }
+
+      .mt-30 {
+        margin-top: 30px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loading-logo">
+        <i class="fas fa-recycle"></i>
+      </div>
+      <div class="loading-text">Memuat Dashboard...</div>
+      <div class="loading-bar">
+        <div class="loading-progress" id="loadingProgress"></div>
+      </div>
+    </div>
+
+    <!-- Sidebar Toggle for Mobile -->
+    <div class="sidebar-toggle" id="sidebarToggle">
+      <i class="fas fa-bars"></i>
+    </div>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+          <div class="logo">
+            <div class="logo-icon">
+              <i class="fas fa-recycle"></i>
+            </div>
+            <div class="logo-text">
+              <h2>Bank Sampah <span>Hijau</span></h2>
+              <p>Dashboard Nasabah</p>
+            </div>
+          </div>
+
+          <!-- User Profile -->
+          <div class="user-profile">
+            <div class="user-avatar" id="userAvatar">BS</div>
+            <div class="user-info">
+              <h4 id="userName">Budi Santoso</h4>
+              <p id="userCode">NSB001</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">
+              <i class="fas fa-tachometer-alt"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#jual-sampah" class="nav-link" data-section="jual-sampah">
+              <i class="fas fa-trash-alt"></i>
+              <span>Jual Sampah</span>
+              <span class="nav-badge">New</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#riwayat" class="nav-link" data-section="riwayat">
+              <i class="fas fa-history"></i>
+              <span>Riwayat</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#poin" class="nav-link" data-section="poin">
+              <i class="fas fa-coins"></i>
+              <span>Poin & Reward</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#profil" class="nav-link" data-section="profil">
+              <i class="fas fa-user"></i>
+              <span>Profil Saya</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#bantuan" class="nav-link" data-section="bantuan">
+              <i class="fas fa-question-circle"></i>
+              <span>Bantuan</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- Logout Button -->
+        <button class="logout-btn" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Keluar</span>
+        </button>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Content Header -->
+        <div class="content-header">
+          <div class="page-title">
+            <h1 id="pageTitle">Dashboard</h1>
+            <p id="pageSubtitle">Selamat datang di dashboard bank sampah</p>
+          </div>
+
+          <div class="header-actions">
+            <div class="notification-btn" id="notificationBtn">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </div>
+            <div class="current-date" id="currentDate">
+              <!-- Date will be filled by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Sections -->
+        <!-- Dashboard Home -->
+        <section id="dashboard" class="dashboard-section active">
+          <!-- Welcome Card -->
+          <div class="welcome-card">
+            <div class="welcome-content">
+              <h2>Halo, <span id="welcomeName">Budi Santoso</span>! 👋</h2>
+              <p>Kelola sampah Anda dengan mudah dan dapatkan penghasilan tambahan melalui sistem bank sampah digital kami.</p>
+
+              <div class="quick-stats">
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="fas fa-coins"></i>
+                  </div>
+                  <div class="stat-value" id="totalPoin">0</div>
+                  <div class="stat-label">Total Poin</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="fas fa-wallet"></i>
+                  </div>
+                  <div class="stat-value" id="totalSaldo">Rp 0</div>
+                  <div class="stat-label">Total Saldo</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="fas fa-weight"></i>
+                  </div>
+                  <div class="stat-value" id="totalBerat">0 kg</div>
+                  <div class="stat-label">Sampah Terjual</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                  </div>
+                  <div class="stat-value" id="totalTransaksi">0</div>
+                  <div class="stat-label">Total Transaksi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-title">
+                  <h3>Penghasilan Bulan Ini</h3>
+                  <p>Total pendapatan dari sampah</p>
+                </div>
+                <div class="stat-trend trend-up">
+                  <i class="fas fa-arrow-up"></i>
+                  <span>15%</span>
+                </div>
+              </div>
+              <div class="stat-value" style="font-size: 2.5rem; color: var(--primary)">Rp 150.000</div>
+              <div class="stat-chart">
+                <canvas id="incomeChart"></canvas>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-title">
+                  <h3>Jenis Sampah Terbanyak</h3>
+                  <p>Berdasarkan transaksi terakhir</p>
+                </div>
+              </div>
+              <div class="stat-chart">
+                <canvas id="sampahChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="activity-card">
+            <div class="activity-header">
+              <h3>Aktivitas Terbaru</h3>
+              <a href="#riwayat" class="text-primary" style="text-decoration: none; font-weight: 500">Lihat Semua</a>
+            </div>
+
+            <div class="activity-list" id="recentActivity">
+              <!-- Activity items will be filled by JS -->
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="action-buttons">
+            <button class="btn btn-primary" onclick="showSection('jual-sampah')">
+              <i class="fas fa-trash-alt"></i>
+              Jual Sampah Sekarang
+            </button>
+            <button class="btn btn-secondary" onclick="showSection('poin')">
+              <i class="fas fa-gift"></i>
+              Tukar Poin
+            </button>
+            <button class="btn btn-whatsapp" id="quickWhatsAppBtn">
+              <i class="fab fa-whatsapp"></i>
+              Chat Admin
+            </button>
+          </div>
+        </section>
+
+        <!-- Jual Sampah Section -->
+        <section id="jual-sampah" class="dashboard-section">
+          <!-- Guide -->
+          <div class="sell-guide">
+            <h2 style="margin-bottom: 20px; color: var(--dark)">Jual Sampah dengan 4 Langkah Mudah</h2>
+            <div class="guide-steps">
+              <div class="guide-step">
+                <div class="step-number">1</div>
+                <div class="step-icon">
+                  <i class="fas fa-box-open"></i>
+                </div>
+                <h4>Pisahkan Sampah</h4>
+                <p>Pisahkan berdasarkan jenis dan bersihkan</p>
+              </div>
+              <div class="guide-step">
+                <div class="step-number">2</div>
+                <div class="step-icon">
+                  <i class="fas fa-edit"></i>
+                </div>
+                <h4>Isi Form</h4>
+                <p>Isi form di bawah dengan detail sampah</p>
+              </div>
+              <div class="guide-step">
+                <div class="step-number">3</div>
+                <div class="step-icon">
+                  <i class="fab fa-whatsapp"></i>
+                </div>
+                <h4>Kirim via WhatsApp</h4>
+                <p>Kirim foto sampah untuk konfirmasi</p>
+              </div>
+              <div class="guide-step">
+                <div class="step-number">4</div>
+                <div class="step-icon">
+                  <i class="fas fa-truck"></i>
+                </div>
+                <h4>Penjemputan</h4>
+                <p>Tunggu penjemputan dan terima pembayaran</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sell Form -->
+          <div class="sell-form-container">
+            <form id="sellForm">
+              <!-- Data Nasabah -->
+              <div class="form-section">
+                <h3><i class="fas fa-user"></i> Data Nasabah</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="namaNasabah">Nama Lengkap</label>
+                    <input type="text" id="namaNasabah" value="Budi Santoso" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label for="kodeNasabah">Kode Nasabah</label>
+                    <input type="text" id="kodeNasabah" value="NSB001" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label for="tanggalJual">Tanggal Penjualan</label>
+                    <input type="date" id="tanggalJual" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="jenisPenjemputan">Jenis Penjemputan</label>
+                    <select id="jenisPenjemputan" required>
+                      <option value="">Pilih jenis penjemputan</option>
+                      <option value="jemput">Jemput di Rumah</option>
+                      <option value="antar">Antar ke Bank Sampah</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Data Sampah -->
+              <div class="form-section">
+                <h3><i class="fas fa-trash-alt"></i> Data Sampah</h3>
+                <div class="sampah-items" id="sampahItems">
+                  <!-- Sampah items will be added here -->
+                </div>
+
+                <button type="button" class="add-item-btn" id="addSampahItem">
+                  <i class="fas fa-plus"></i>
+                  Tambah Jenis Sampah
+                </button>
+              </div>
+
+              <!-- Summary -->
+              <div class="form-section">
+                <h3><i class="fas fa-calculator"></i> Ringkasan</h3>
+                <div class="summary-card">
+                  <div class="summary-row">
+                    <span class="summary-label">Total Berat</span>
+                    <span class="summary-value" id="summaryBerat">0 kg</span>
+                  </div>
+                  <div class="summary-row">
+                    <span class="summary-label">Total Nilai</span>
+                    <span class="summary-value" id="summaryNilai">Rp 0</span>
+                  </div>
+                  <div class="summary-row">
+                    <span class="summary-label">Total Poin</span>
+                    <span class="summary-value" id="summaryPoin">0 poin</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Catatan -->
+              <div class="form-section">
+                <h3><i class="fas fa-sticky-note"></i> Catatan Tambahan</h3>
+                <div class="form-group">
+                  <textarea id="catatan" placeholder="Tambahkan catatan atau instruksi khusus untuk penjemputan..."></textarea>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="action-buttons">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save"></i>
+                  Simpan Draft
+                </button>
+                <button type="button" class="btn btn-whatsapp" id="sendWhatsAppBtn">
+                  <i class="fab fa-whatsapp"></i>
+                  Kirim via WhatsApp
+                </button>
+                <button type="reset" class="btn btn-secondary">
+                  <i class="fas fa-redo"></i>
+                  Reset Form
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Riwayat Transaksi -->
+        <section id="riwayat" class="dashboard-section">
+          <div class="filter-section">
+            <h3 style="margin-bottom: 20px; color: var(--dark)">Filter Riwayat</h3>
+            <form class="filter-form" id="filterForm">
+              <div class="form-group">
+                <label for="filterBulan">Bulan</label>
+                <select id="filterBulan">
+                  <option value="">Semua Bulan</option>
+                  <option value="1">Januari</option>
+                  <option value="2">Februari</option>
+                  <option value="3">Maret</option>
+                  <option value="4">April</option>
+                  <option value="5">Mei</option>
+                  <option value="6">Juni</option>
+                  <option value="7">Juli</option>
+                  <option value="8">Agustus</option>
+                  <option value="9">September</option>
+                  <option value="10">Oktober</option>
+                  <option value="11">November</option>
+                  <option value="12">Desember</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filterTahun">Tahun</label>
+                <select id="filterTahun">
+                  <option value="">Semua Tahun</option>
+                  <option value="2024">2024</option>
+                  <option value="2023">2023</option>
+                  <option value="2022">2022</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filterStatus">Status</label>
+                <select id="filterStatus">
+                  <option value="">Semua Status</option>
+                  <option value="selesai">Selesai</option>
+                  <option value="proses">Proses</option>
+                  <option value="pending">Pending</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary" style="width: 100%"><i class="fas fa-filter"></i> Filter</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="transactions-table-container">
+            <h3 style="margin-bottom: 20px; color: var(--dark)">Riwayat Transaksi</h3>
+            <table class="transactions-table" id="transactionsTable">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kode Transaksi</th>
+                  <th>Jenis Sampah</th>
+                  <th>Berat</th>
+                  <th>Nilai</th>
+                  <th>Poin</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsBody">
+                <!-- Transactions will be filled by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Poin & Reward -->
+        <section id="poin" class="dashboard-section">
+          <div class="points-display">
+            <div class="points-value" id="currentPoints">0</div>
+            <div class="points-label">Poin Anda Saat Ini</div>
+          </div>
+
+          <div class="rewards-grid">
+            <!-- Reward cards will be filled by JS -->
+          </div>
+        </section>
+
+        <!-- Profil -->
+        <section id="profil" class="dashboard-section">
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="profile-avatar" id="profileAvatar">BS</div>
+              <div class="profile-info">
+                <h2 id="profileName">Budi Santoso</h2>
+                <p id="profileEmail">budi@email.com</p>
+                <p id="profilePhone">628123456789</p>
+                <span class="member-badge">Member sejak Januari 2023</span>
+              </div>
+            </div>
+
+            <div class="profile-details">
+              <div class="detail-section">
+                <h3>Informasi Pribadi</h3>
+                <div class="detail-item">
+                  <span class="detail-label">Kode Nasabah</span>
+                  <span class="detail-value" id="profileKode">NSB001</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Jenis Kelamin</span>
+                  <span class="detail-value" id="profileGender">Laki-laki</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Tanggal Bergabung</span>
+                  <span class="detail-value" id="profileJoinDate">15 Januari 2023</span>
+                </div>
+              </div>
+
+              <div class="detail-section">
+                <h3>Alamat</h3>
+                <div class="detail-item">
+                  <span class="detail-label">Alamat Lengkap</span>
+                  <span class="detail-value" id="profileAddress">Jl. Merdeka No. 123, Kota Hijau</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Kota</span>
+                  <span class="detail-value" id="profileCity">Kota Hijau</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Kode Pos</span>
+                  <span class="detail-value" id="profilePostalCode">12345</span>
+                </div>
+              </div>
+
+              <div class="detail-section">
+                <h3>Statistik</h3>
+                <div class="detail-item">
+                  <span class="detail-label">Total Transaksi</span>
+                  <span class="detail-value" id="profileTransactions">12</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Total Poin</span>
+                  <span class="detail-value" id="profilePoints">1,250</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Total Sampah</span>
+                  <span class="detail-value" id="profileWaste">45.5 kg</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="edit-profile-btn">
+              <button class="btn btn-primary" id="editProfileBtn">
+                <i class="fas fa-edit"></i>
+                Edit Profil
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bantuan -->
+        <section id="bantuan" class="dashboard-section">
+          <div class="sell-form-container">
+            <h2 style="margin-bottom: 30px; color: var(--dark)">Pusat Bantuan</h2>
+
+            <div class="faq-section">
+              <h3 style="margin-bottom: 20px; color: var(--dark)">Pertanyaan Umum</h3>
+
+              <div class="faq-item" style="margin-bottom: 20px; padding: 20px; background: rgba(0, 168, 107, 0.05); border-radius: 12px">
+                <h4 style="color: var(--primary); margin-bottom: 10px">Bagaimana cara menjual sampah?</h4>
+                <p style="color: #5a6c7d">1. Login ke dashboard<br />2. Pilih menu "Jual Sampah"<br />3. Isi form dengan detail sampah<br />4. Kirim foto via WhatsApp<br />5. Tunggu konfirmasi penjemputan</p>
+              </div>
+
+              <div class="faq-item" style="margin-bottom: 20px; padding: 20px; background: rgba(0, 168, 107, 0.05); border-radius: 12px">
+                <h4 style="color: var(--primary); margin-bottom: 10px">Bagaimana sistem poin bekerja?</h4>
+                <p style="color: #5a6c7d">Setiap 1kg sampah memberikan poin sesuai jenis. Poin dapat ditukar dengan hadiah menarik di menu "Poin & Reward".</p>
+              </div>
+
+              <div class="faq-item" style="margin-bottom: 20px; padding: 20px; background: rgba(0, 168, 107, 0.05); border-radius: 12px">
+                <h4 style="color: var(--primary); margin-bottom: 10px">Kapan jadwal penjemputan?</h4>
+                <p style="color: #5a6c7d">Penjemputan dilakukan Senin-Sabtu pukul 08.00-17.00 WIB. Setelah konfirmasi via WhatsApp, kami akan mengatur jadwal penjemputan.</p>
+              </div>
+            </div>
+
+            <div class="contact-support" style="margin-top: 40px">
+              <h3 style="margin-bottom: 20px; color: var(--dark)">Butuh Bantuan Langsung?</h3>
+              <div class="action-buttons">
+                <button class="btn btn-whatsapp" id="helpWhatsAppBtn">
+                  <i class="fab fa-whatsapp"></i>
+                  Chat WhatsApp Support
+                </button>
+                <button class="btn btn-secondary" id="callSupportBtn">
+                  <i class="fas fa-phone"></i>
+                  Telepon Support
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/6281363254343" class="whatsapp-float" target="_blank">
+      <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+      // === JAVASCRIPT UNTUK DASHBOARD.HTML ===
+      // Note: This is a comprehensive dashboard with animations, charts, and features
+
+      // Data structures
+      const sampleData = {
+        jenisSampah: [
+          { id: 1, nama: "Plastik PET", harga: 4500, poin: 10, kategori: "plastik" },
+          { id: 2, nama: "Plastik HDPE", harga: 5500, poin: 12, kategori: "plastik" },
+          { id: 3, nama: "Kertas Koran", harga: 2200, poin: 6, kategori: "kertas" },
+          { id: 4, nama: "Kardus", harga: 3500, poin: 9, kategori: "kertas" },
+          { id: 5, nama: "Kaleng Aluminium", harga: 9000, poin: 18, kategori: "logam" },
+          { id: 6, nama: "Botol Kaca", harga: 1500, poin: 4, kategori: "kaca" },
+        ],
+        rewards: [
+          { id: 1, nama: "Voucher Belanja Rp 50.000", poin: 500, deskripsi: "Tukarkan dengan voucher belanja di supermarket mitra", featured: true },
+          { id: 2, nama: "Paket Sembako", poin: 1000, deskripsi: "Paket sembako lengkap untuk kebutuhan 1 minggu", featured: false },
+          { id: 3, nama: "Token Listrik Rp 100.000", poin: 800, deskripsi: "Token listrik untuk kebutuhan rumah tangga", featured: false },
+          { id: 4, nama: "Paket Kebersihan", poin: 300, deskripsi: "Sabun, deterjen, dan pembersih lantai", featured: false },
+          { id: 5, nama: "Bibit Tanaman", poin: 200, deskripsi: "Bibit tanaman sayur atau buah untuk pekarangan", featured: false },
+          { id: 6, nama: "Voucher Makan Rp 25.000", poin: 250, deskripsi: "Voucher makan di warung makan mitra", featured: false },
+        ],
+      };
+
+      // Initialize dashboard
+      document.addEventListener("DOMContentLoaded", function () {
+        // Simulate loading
+        simulateLoading();
+
+        // Check if user is logged in
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (!currentUser) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        // Load user data after loading screen
+        setTimeout(() => {
+          loadUserData(currentUser);
+          initializeDashboard();
+        }, 1500);
+      });
+
+      // Simulate loading screen
+      function simulateLoading() {
+        let progress = 0;
+        const loadingInterval = setInterval(() => {
+          progress += 10;
+          document.getElementById("loadingProgress").style.width = `${progress}%`;
+
+          if (progress >= 100) {
+            clearInterval(loadingInterval);
+            setTimeout(() => {
+              document.getElementById("loadingScreen").style.opacity = "0";
+              setTimeout(() => {
+                document.getElementById("loadingScreen").style.display = "none";
+              }, 500);
+            }, 500);
+          }
+        }, 100);
+      }
+
+      // Load user data
+      function loadUserData(user) {
+        // Update user info
+        document.getElementById("userName").textContent = user.nama;
+        document.getElementById("welcomeName").textContent = user.nama;
+        document.getElementById("profileName").textContent = user.nama;
+        document.getElementById("userCode").textContent = user.kodeNasabah || "NSB000";
+        document.getElementById("profileKode").textContent = user.kodeNasabah || "NSB000";
+
+        // Update avatar with initials
+        const initials = user.nama
+          .split(" ")
+          .map((n) => n[0])
+          .join("")
+          .toUpperCase();
+        document.getElementById("userAvatar").textContent = initials;
+        document.getElementById("profileAvatar").textContent = initials;
+
+        // Load user-specific data
+        const userData = JSON.parse(localStorage.getItem("userData_" + user.id)) || {
+          totalPoin: 0,
+          saldoTerkini: 0,
+          totalSampah: 0,
+          totalTransaksi: 0,
+          memberSince: new Date().toLocaleDateString("id-ID", {
+            month: "long",
+            year: "numeric",
+          }),
+        };
+
+        // Update stats
+        updateDashboardStats(userData);
+
+        // Load transactions
+        loadTransactions();
+
+        // Load rewards
+        loadRewards();
+
+        // Set current date
+        updateCurrentDate();
+      }
+
+      // Update dashboard statistics
+      function updateDashboardStats(userData) {
+        document.getElementById("totalPoin").textContent = userData.totalPoin;
+        document.getElementById("totalSaldo").textContent = formatRupiah(userData.saldoTerkini);
+        document.getElementById("totalBerat").textContent = userData.totalSampah + " kg";
+        document.getElementById("totalTransaksi").textContent = userData.totalTransaksi;
+        document.getElementById("currentPoints").textContent = userData.totalPoin;
+
+        // Profile stats
+        document.getElementById("profilePoints").textContent = userData.totalPoin.toLocaleString();
+        document.getElementById("profileTransactions").textContent = userData.totalTransaksi;
+        document.getElementById("profileWaste").textContent = userData.totalSampah + " kg";
+        document.getElementById("profileJoinDate").textContent = userData.memberSince;
+      }
+
+      // Initialize dashboard features
+      function initializeDashboard() {
+        // Navigation
+        setupNavigation();
+
+        // Sidebar toggle for mobile
+        setupSidebarToggle();
+
+        // Initialize charts
+        initializeCharts();
+
+        // Setup form for jual sampah
+        setupSampahForm();
+
+        // Setup notifications
+        setupNotifications();
+
+        // Setup buttons
+        setupButtons();
+
+        // Load recent activity
+        loadRecentActivity();
+      }
+
+      // Setup navigation between sections
+      function setupNavigation() {
+        const navLinks = document.querySelectorAll(".nav-link");
+        const sections = document.querySelectorAll(".dashboard-section");
+
+        navLinks.forEach((link) => {
+          link.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            // Get target section
+            const targetSection = this.getAttribute("data-section");
+
+            // Update active states
+            navLinks.forEach((l) => l.classList.remove("active"));
+            sections.forEach((s) => s.classList.remove("active"));
+
+            this.classList.add("active");
+            document.getElementById(targetSection).classList.add("active");
+
+            // Update page title
+            updatePageTitle(targetSection);
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 1200) {
+              document.getElementById("sidebar").classList.remove("active");
+            }
+          });
+        });
+      }
+
+      // Update page title based on section
+      function updatePageTitle(section) {
+        const titles = {
+          dashboard: { title: "Dashboard", subtitle: "Selamat datang di dashboard bank sampah" },
+          "jual-sampah": { title: "Jual Sampah", subtitle: "Isi form untuk menjual sampah" },
+          riwayat: { title: "Riwayat Transaksi", subtitle: "Lihat riwayat transaksi Anda" },
+          poin: { title: "Poin & Reward", subtitle: "Tukarkan poin dengan hadiah menarik" },
+          profil: { title: "Profil Saya", subtitle: "Kelola informasi profil Anda" },
+          bantuan: { title: "Pusat Bantuan", subtitle: "Dapatkan bantuan dan informasi" },
+        };
+
+        document.getElementById("pageTitle").textContent = titles[section].title;
+        document.getElementById("pageSubtitle").textContent = titles[section].subtitle;
+      }
+
+      // Setup sidebar toggle for mobile
+      function setupSidebarToggle() {
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const sidebar = document.getElementById("sidebar");
+
+        if (sidebarToggle) {
+          sidebarToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("active");
+          });
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener("click", (e) => {
+          if (window.innerWidth <= 1200 && !sidebar.contains(e.target) && !sidebarToggle.contains(e.target) && sidebar.classList.contains("active")) {
+            sidebar.classList.remove("active");
+          }
+        });
+      }
+
+      // Initialize charts
+      function initializeCharts() {
+        // Income Chart
+        const incomeCtx = document.getElementById("incomeChart").getContext("2d");
+        new Chart(incomeCtx, {
+          type: "line",
+          data: {
+            labels: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun"],
+            datasets: [
+              {
+                label: "Penghasilan (Rp)",
+                data: [120000, 150000, 180000, 140000, 200000, 220000],
+                borderColor: "#00a86b",
+                backgroundColor: "rgba(0, 168, 107, 0.1)",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: {
+                  display: true,
+                  color: "rgba(0, 0, 0, 0.05)",
+                },
+                ticks: {
+                  callback: function (value) {
+                    return "Rp" + value.toLocaleString();
+                  },
+                },
+              },
+              x: {
+                grid: {
+                  display: false,
+                },
+              },
+            },
+          },
+        });
+
+        // Sampah Chart
+        const sampahCtx = document.getElementById("sampahChart").getContext("2d");
+        new Chart(sampahCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["Plastik", "Kertas", "Logam", "Kaca", "Lainnya"],
+            datasets: [
+              {
+                data: [40, 25, 15, 10, 10],
+                backgroundColor: ["#00a86b", "#2ecc71", "#ff9f43", "#3498db", "#9b59b6"],
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "70%",
+            plugins: {
+              legend: {
+                position: "bottom",
+              },
+            },
+          },
+        });
+      }
+
+      // Setup sampah form
+      function setupSampahForm() {
+        const sampahItemsContainer = document.getElementById("sampahItems");
+        const addSampahItemBtn = document.getElementById("addSampahItem");
+        let itemCount = 0;
+
+        // Add initial item
+        addSampahItem();
+
+        // Add item button event
+        addSampahItemBtn.addEventListener("click", addSampahItem);
+
+        // Update summary when form changes
+        document.getElementById("sellForm").addEventListener("input", updateSummary);
+
+        function addSampahItem() {
+          itemCount++;
+          const itemId = `sampahItem-${itemCount}`;
+
+          const itemHTML = `
+                    <div class="sampah-item" id="${itemId}">
+                        <div class="item-header">
+                            <h4>Item Sampah ${itemCount}</h4>
+                            ${itemCount > 1 ? '<button type="button" class="remove-item" onclick="removeSampahItem(\'' + itemId + '\')"><i class="fas fa-times"></i></button>' : ""}
+                        </div>
+                        <div class="item-grid">
+                            <div class="form-group">
+                                <label for="jenisSampah${itemCount}">Jenis Sampah</label>
+                                <select id="jenisSampah${itemCount}" class="sampah-select" required>
+                                    <option value="">Pilih Jenis Sampah</option>
+                                    ${sampleData.jenisSampah.map((item) => `<option value="${item.id}" data-harga="${item.harga}" data-poin="${item.poin}">${item.nama} - Rp ${item.harga.toLocaleString()}/kg</option>`).join("")}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="beratSampah${itemCount}">Berat (kg)</label>
+                                <div class="input-with-icon">
+                                    <input type="number" id="beratSampah${itemCount}" class="berat-input" min="0.1" step="0.1" placeholder="0.0" required>
+                                    <span class="input-icon">kg</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="hargaSampah${itemCount}">Harga per kg</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="hargaSampah${itemCount}" class="harga-input" readonly>
+                                    <span class="input-icon">Rp</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="subtotal${itemCount}">Subtotal</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="subtotal${itemCount}" class="subtotal-input" readonly>
+                                    <span class="input-icon">Rp</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+          sampahItemsContainer.insertAdjacentHTML("beforeend", itemHTML);
+
+          // Add event listeners to new item
+          const jenisSelect = document.getElementById(`jenisSampah${itemCount}`);
+          const beratInput = document.getElementById(`beratSampah${itemCount}`);
+          const hargaInput = document.getElementById(`hargaSampah${itemCount}`);
+
+          jenisSelect.addEventListener("change", function () {
+            const selectedOption = this.options[this.selectedIndex];
+            const harga = selectedOption.getAttribute("data-harga");
+            hargaInput.value = harga ? formatRupiah(parseInt(harga)) : "";
+            updateSummary();
+          });
+
+          beratInput.addEventListener("input", updateSummary);
+
+          // Trigger initial update
+          updateSummary();
+        }
+
+        // Form submission
+        document.getElementById("sellForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          saveSampahDraft();
+        });
+      }
+
+      // Remove sampah item
+      window.removeSampahItem = function (itemId) {
+        const item = document.getElementById(itemId);
+        if (item) {
+          item.remove();
+          updateSummary();
+        }
+      };
+
+      // Update summary
+      function updateSummary() {
+        let totalBerat = 0;
+        let totalNilai = 0;
+        let totalPoin = 0;
+
+        const items = document.querySelectorAll(".sampah-item");
+        items.forEach((item, index) => {
+          const itemNumber = index + 1;
+          const jenisSelect = document.getElementById(`jenisSampah${itemNumber}`);
+          const beratInput = document.getElementById(`beratSampah${itemNumber}`);
+          const subtotalInput = document.getElementById(`subtotal${itemNumber}`);
+
+          if (jenisSelect && beratInput) {
+            const selectedOption = jenisSelect.options[jenisSelect.selectedIndex];
+            const harga = selectedOption ? parseInt(selectedOption.getAttribute("data-harga") || 0) : 0;
+            const poinPerKg = selectedOption ? parseInt(selectedOption.getAttribute("data-poin") || 0) : 0;
+            const berat = parseFloat(beratInput.value) || 0;
+
+            const subtotal = harga * berat;
+            const poin = poinPerKg * berat;
+
+            if (subtotalInput) {
+              subtotalInput.value = formatRupiah(subtotal);
+            }
+
+            totalBerat += berat;
+            totalNilai += subtotal;
+            totalPoin += poin;
+          }
+        });
+
+        document.getElementById("summaryBerat").textContent = totalBerat.toFixed(1) + " kg";
+        document.getElementById("summaryNilai").textContent = formatRupiah(totalNilai);
+        document.getElementById("summaryPoin").textContent = Math.round(totalPoin) + " poin";
+      }
+
+      // Save sampah draft
+      function saveSampahDraft() {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (!currentUser) return;
+
+        const formData = {
+          tanggalJual: document.getElementById("tanggalJual").value,
+          jenisPenjemputan: document.getElementById("jenisPenjemputan").value,
+          catatan: document.getElementById("catatan").value,
+          items: [],
+          totalBerat: parseFloat(document.getElementById("summaryBerat").textContent) || 0,
+          totalNilai: parseFloat(document.getElementById("summaryNilai").textContent.replace(/[^0-9]/g, "")) || 0,
+          totalPoin: parseInt(document.getElementById("summaryPoin").textContent) || 0,
+          status: "draft",
+          tanggalDibuat: new Date().toISOString(),
+        };
+
+        // Collect item data
+        const items = document.querySelectorAll(".sampah-item");
+        items.forEach((item, index) => {
+          const itemNumber = index + 1;
+          const jenisSelect = document.getElementById(`jenisSampah${itemNumber}`);
+          const beratInput = document.getElementById(`beratSampah${itemNumber}`);
+
+          if (jenisSelect && beratInput) {
+            const selectedOption = jenisSelect.options[jenisSelect.selectedIndex];
+            formData.items.push({
+              jenisSampah: selectedOption.text,
+              jenisId: selectedOption.value,
+              berat: parseFloat(beratInput.value) || 0,
+              hargaPerKg: parseInt(selectedOption.getAttribute("data-harga") || 0),
+              subtotal: parseInt(selectedOption.getAttribute("data-harga") || 0) * (parseFloat(beratInput.value) || 0),
+            });
+          }
+        });
+
+        // Save to localStorage
+        const drafts = JSON.parse(localStorage.getItem("sampahDrafts")) || [];
+        drafts.push(formData);
+        localStorage.setItem("sampahDrafts", JSON.stringify(drafts));
+
+        // Show success message
+        showNotification("Draft berhasil disimpan!", "success");
+
+        // Update dashboard stats
+        updateUserStats(formData.totalNilai, formData.totalBerat, formData.totalPoin);
+      }
+
+      // Setup notifications
+      function setupNotifications() {
+        const notificationBtn = document.getElementById("notificationBtn");
+        notificationBtn.addEventListener("click", showNotifications);
+      }
+
+      // Show notifications
+      function showNotifications() {
+        const notifications = [
+          { id: 1, title: "Penjemputan Dijadwalkan", message: "Penjemputan sampah Anda dijadwalkan besok jam 10:00", time: "1 jam lalu", read: false },
+          { id: 2, title: "Poin Bertambah", message: "Anda mendapatkan 50 poin dari transaksi terakhir", time: "3 jam lalu", read: false },
+          { id: 3, title: "Reward Baru", message: "Reward baru tersedia! Cek menu Poin & Reward", time: "1 hari lalu", read: true },
+        ];
+
+        // Create notification dropdown
+        const notificationDropdown = document.createElement("div");
+        notificationDropdown.className = "notification-dropdown";
+        notificationDropdown.style.cssText = `
+                position: absolute;
+                top: 60px;
+                right: 0;
+                background: var(--white);
+                border-radius: 15px;
+                box-shadow: var(--shadow-hover);
+                width: 350px;
+                z-index: 1000;
+                padding: 20px;
+                border: 1px solid var(--glass-border);
+                backdrop-filter: blur(10px);
+            `;
+
+        notificationDropdown.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color: var(--dark); font-size: 1.2rem;">Notifikasi</h3>
+                    <button id="markAllRead" style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 0.9rem;">
+                        Tandai semua dibaca
+                    </button>
+                </div>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    ${notifications
+                      .map(
+                        (notif) => `
+                        <div class="notification-item" style="padding: 15px; border-radius: 10px; margin-bottom: 10px; background: ${notif.read ? "var(--light)" : "rgba(0, 168, 107, 0.1)"}; cursor: pointer; transition: var(--transition);">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div>
+                                    <h4 style="color: var(--dark); margin-bottom: 5px; font-size: 0.95rem;">${notif.title}</h4>
+                                    <p style="color: #5a6c7d; font-size: 0.85rem; margin-bottom: 5px;">${notif.message}</p>
+                                    <span style="color: #5a6c7d; font-size: 0.75rem;">${notif.time}</span>
+                                </div>
+                                ${!notif.read ? '<span style="width: 8px; height: 8px; background: var(--secondary); border-radius: 50%;"></span>' : ""}
+                            </div>
+                        </div>
+                    `
+                      )
+                      .join("")}
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 500;">Lihat Semua Notifikasi</a>
+                </div>
+            `;
+
+        // Remove existing dropdown if exists
+        const existingDropdown = document.querySelector(".notification-dropdown");
+        if (existingDropdown) {
+          existingDropdown.remove();
+          return;
+        }
+
+        document.querySelector(".header-actions").appendChild(notificationDropdown);
+
+        // Mark all as read
+        document.getElementById("markAllRead").addEventListener("click", function (e) {
+          e.stopPropagation();
+          // In real app, update notification status
+          showNotification("Semua notifikasi ditandai dibaca", "success");
+          notificationDropdown.remove();
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener("click", function closeDropdown(e) {
+          if (!notificationBtn.contains(e.target) && !notificationDropdown.contains(e.target)) {
+            notificationDropdown.remove();
+            document.removeEventListener("click", closeDropdown);
+          }
+        });
+      }
+
+      // Setup buttons
+      function setupButtons() {
+        // WhatsApp buttons
+        document.getElementById("sendWhatsAppBtn").addEventListener("click", sendViaWhatsApp);
+        document.getElementById("quickWhatsAppBtn").addEventListener("click", function () {
+          window.open("https://wa.me/6281363254343?text=Halo%20Admin%2C%20saya%20membutuhkan%20bantuan%20dengan%20dashboard%20bank%20sampah.", "_blank");
+        });
+        document.getElementById("helpWhatsAppBtn").addEventListener("click", function () {
+          window.open("https://wa.me/6281363254343?text=Halo%20Support%2C%20saya%20membutuhkan%20bantuan%20dengan%20dashboard%20bank%20sampah.", "_blank");
+        });
+
+        // Call support button
+        document.getElementById("callSupportBtn").addEventListener("click", function () {
+          if (confirm("Hubungi support di 0812-3456-7890?")) {
+            window.location.href = "tel:6281363254343";
+          }
+        });
+
+        // Edit profile button
+        document.getElementById("editProfileBtn").addEventListener("click", editProfile);
+
+        // Logout button
+        document.getElementById("logoutBtn").addEventListener("click", logoutUser);
+
+        // Filter form submission
+        document.getElementById("filterForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          filterTransactions();
+        });
+      }
+
+      // Send via WhatsApp
+      function sendViaWhatsApp() {
+        // Validate form
+        const form = document.getElementById("sellForm");
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        // Collect form data
+        const formData = {
+          nama: document.getElementById("namaNasabah").value,
+          kode: document.getElementById("kodeNasabah").value,
+          tanggal: document.getElementById("tanggalJual").value,
+          penjemputan: document.getElementById("jenisPenjemputan").value,
+          totalBerat: document.getElementById("summaryBerat").textContent,
+          totalNilai: document.getElementById("summaryNilai").textContent,
+          catatan: document.getElementById("catatan").value,
+        };
+
+        // Collect items data
+        const items = [];
+        document.querySelectorAll(".sampah-item").forEach((item, index) => {
+          const itemNumber = index + 1;
+          const jenisSelect = document.getElementById(`jenisSampah${itemNumber}`);
+          const beratInput = document.getElementById(`beratSampah${itemNumber}`);
+
+          if (jenisSelect && beratInput) {
+            const selectedOption = jenisSelect.options[jenisSelect.selectedIndex];
+            items.push({
+              jenis: selectedOption.text,
+              berat: beratInput.value,
+            });
+          }
+        });
+
+        // Create message
+        let message = `*PENJUALAN SAMPAH - BANK SAMPAH HIJAU*\n\n`;
+        message += `Nama: ${formData.nama}\n`;
+        message += `Kode: ${formData.kode}\n`;
+        message += `Tanggal: ${formData.tanggal}\n`;
+        message += `Penjemputan: ${formData.penjemputan}\n\n`;
+        message += `*DETAIL SAMPAH:*\n`;
+
+        items.forEach((item, index) => {
+          message += `${index + 1}. ${item.jenis} - ${item.berat} kg\n`;
+        });
+
+        message += `\n*TOTAL:*\n`;
+        message += `Berat: ${formData.totalBerat}\n`;
+        message += `Nilai: ${formData.totalNilai}\n\n`;
+
+        if (formData.catatan) {
+          message += `*Catatan:* ${formData.catatan}\n\n`;
+        }
+
+        message += `Mohon konfirmasi penjemputan sampah ini. Terima kasih.`;
+
+        // Encode message for URL
+        const encodedMessage = encodeURIComponent(message);
+        const phoneNumber = "6281363254343";
+        const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+
+        // Open WhatsApp
+        window.open(whatsappUrl, "_blank");
+
+        // Save as transaction
+        saveTransaction(formData, items);
+      }
+
+      // Save transaction
+      function saveTransaction(formData, items) {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (!currentUser) return;
+
+        const transaction = {
+          id: "TRX" + Date.now(),
+          tanggal: formData.tanggal,
+          kodeTransaksi: "TRX" + Math.floor(Math.random() * 10000),
+          items: items,
+          totalBerat: parseFloat(formData.totalBerat),
+          totalNilai: parseFloat(formData.totalNilai.replace(/[^0-9]/g, "")),
+          totalPoin: parseInt(document.getElementById("summaryPoin").textContent) || 0,
+          status: "pending",
+          jenisPenjemputan: formData.penjemputan,
+          catatan: formData.catatan,
+          tanggalDibuat: new Date().toISOString(),
+        };
+
+        // Save to localStorage
+        const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+        transactions.push(transaction);
+        localStorage.setItem("transactions", JSON.stringify(transactions));
+
+        // Update user stats
+        updateUserStats(transaction.totalNilai, transaction.totalBerat, transaction.totalPoin);
+
+        // Show success message
+        showNotification("Transaksi berhasil dikirim via WhatsApp!", "success");
+
+        // Reset form
+        document.getElementById("sellForm").reset();
+        document.getElementById("sampahItems").innerHTML = "";
+        setupSampahForm();
+      }
+
+      // Update user stats
+      function updateUserStats(nilai, berat, poin) {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (!currentUser) return;
+
+        const userData = JSON.parse(localStorage.getItem("userData_" + currentUser.id)) || {
+          totalPoin: 0,
+          saldoTerkini: 0,
+          totalSampah: 0,
+          totalTransaksi: 0,
+        };
+
+        userData.saldoTerkini += nilai;
+        userData.totalSampah += berat;
+        userData.totalPoin += poin;
+        userData.totalTransaksi += 1;
+
+        localStorage.setItem("userData_" + currentUser.id, JSON.stringify(userData));
+
+        // Update UI
+        updateDashboardStats(userData);
+        loadRecentActivity();
+      }
+
+      // Load transactions
+      function loadTransactions() {
+        const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+        const transactionsBody = document.getElementById("transactionsBody");
+
+        if (transactions.length === 0) {
+          transactionsBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #5a6c7d;">
+                            <i class="fas fa-history" style="font-size: 3rem; margin-bottom: 20px; display: block; opacity: 0.3;"></i>
+                            <p>Belum ada transaksi</p>
+                        </td>
+                    </tr>
+                `;
+          return;
+        }
+
+        // Sort by date (newest first)
+        transactions.sort((a, b) => new Date(b.tanggalDibuat) - new Date(a.tanggalDibuat));
+
+        // Display transactions
+        transactionsBody.innerHTML = transactions
+          .map((transaction) => {
+            const tanggal = new Date(transaction.tanggalDibuat).toLocaleDateString("id-ID", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            });
+
+            const jenisSampah = transaction.items.map((item) => item.jenis.split("-")[0]).join(", ");
+
+            let statusClass = "status-pending";
+            let statusText = "Pending";
+
+            if (transaction.status === "selesai") {
+              statusClass = "status-selesai";
+              statusText = "Selesai";
+            } else if (transaction.status === "proses") {
+              statusClass = "status-proses";
+              statusText = "Proses";
+            }
+
+            return `
+                    <tr>
+                        <td>${tanggal}</td>
+                        <td>${transaction.kodeTransaksi}</td>
+                        <td>${jenisSampah}</td>
+                        <td>${transaction.totalBerat.toFixed(1)} kg</td>
+                        <td>${formatRupiah(transaction.totalNilai)}</td>
+                        <td>${transaction.totalPoin} poin</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+          })
+          .join("");
+      }
+
+      // Filter transactions
+      function filterTransactions() {
+        const bulan = document.getElementById("filterBulan").value;
+        const tahun = document.getElementById("filterTahun").value;
+        const status = document.getElementById("filterStatus").value;
+
+        // In a real app, this would filter from the database
+        // For now, we'll just reload all transactions
+        loadTransactions();
+
+        showNotification("Filter diterapkan", "success");
+      }
+
+      // Load rewards
+      function loadRewards() {
+        const rewardsGrid = document.querySelector(".rewards-grid");
+
+        rewardsGrid.innerHTML = sampleData.rewards
+          .map(
+            (reward) => `
+                <div class="reward-card ${reward.featured ? "featured" : ""}">
+                    ${reward.featured ? '<div class="featured-badge">FEATURED</div>' : ""}
+                    <div class="reward-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div class="reward-points">${reward.poin} poin</div>
+                    <h4>${reward.nama}</h4>
+                    <p>${reward.deskripsi}</p>
+                    <button class="btn btn-primary" onclick="redeemReward(${reward.id})" style="margin-top: 15px;">
+                        <i class="fas fa-exchange-alt"></i>
+                        Tukarkan
+                    </button>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      // Redeem reward
+      window.redeemReward = function (rewardId) {
+        const reward = sampleData.rewards.find((r) => r.id === rewardId);
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+        if (!reward || !currentUser) return;
+
+        const userData = JSON.parse(localStorage.getItem("userData_" + currentUser.id)) || {
+          totalPoin: 0,
+        };
+
+        if (userData.totalPoin >= reward.poin) {
+          if (confirm(`Tukar ${reward.poin} poin untuk ${reward.nama}?`)) {
+            userData.totalPoin -= reward.poin;
+            localStorage.setItem("userData_" + currentUser.id, JSON.stringify(userData));
+
+            // Update UI
+            updateDashboardStats(userData);
+
+            showNotification(`Reward "${reward.nama}" berhasil ditukarkan!`, "success");
+          }
+        } else {
+          showNotification(`Poin tidak cukup. Anda perlu ${reward.poin - userData.totalPoin} poin lagi.`, "error");
+        }
+      };
+
+      // Load recent activity
+      function loadRecentActivity() {
+        const recentActivity = document.getElementById("recentActivity");
+        const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+        // Get latest 3 transactions
+        const latestTransactions = transactions.sort((a, b) => new Date(b.tanggalDibuat) - new Date(a.tanggalDibuat)).slice(0, 3);
+
+        if (latestTransactions.length === 0) {
+          recentActivity.innerHTML = `
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Belum ada aktivitas</h4>
+                            <p>Mulai dengan menjual sampah pertama Anda</p>
+                        </div>
+                    </div>
+                `;
+          return;
+        }
+
+        recentActivity.innerHTML = latestTransactions
+          .map((transaction) => {
+            const timeAgo = getTimeAgo(new Date(transaction.tanggalDibuat));
+            const jenisSampah = transaction.items.map((item) => item.jenis.split("-")[0]).join(", ");
+
+            return `
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: ${transaction.status === "selesai" ? "rgba(46, 204, 113, 0.1)" : transaction.status === "proses" ? "rgba(255, 159, 67, 0.1)" : "rgba(52, 152, 219, 0.1)"}; color: ${
+              transaction.status === "selesai" ? "#2ecc71" : transaction.status === "proses" ? "#ff9f43" : "#3498db"
+            }">
+                            <i class="fas fa-${transaction.status === "selesai" ? "check-circle" : transaction.status === "proses" ? "sync-alt" : "clock"}"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Transaksi ${transaction.kodeTransaksi}</h4>
+                            <p>${jenisSampah} - ${transaction.totalBerat.toFixed(1)} kg</p>
+                        </div>
+                        <div class="activity-time">${timeAgo}</div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // Edit profile
+      function editProfile() {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (!currentUser) return;
+
+        // In a real app, this would open an edit form
+        // For now, we'll just show a notification
+        showNotification("Fitur edit profil akan segera hadir!", "info");
+      }
+
+      // Logout user
+      function logoutUser() {
+        if (confirm("Apakah Anda yakin ingin keluar?")) {
+          localStorage.removeItem("currentUser");
+          window.location.href = "login.html";
+        }
+      }
+
+      // Show section
+      window.showSection = function (sectionId) {
+        // Update navigation
+        document.querySelectorAll(".nav-link").forEach((link) => {
+          link.classList.remove("active");
+          if (link.getAttribute("data-section") === sectionId) {
+            link.classList.add("active");
+          }
+        });
+
+        // Show section
+        document.querySelectorAll(".dashboard-section").forEach((section) => {
+          section.classList.remove("active");
+          if (section.id === sectionId) {
+            section.classList.add("active");
+          }
+        });
+
+        // Update page title
+        updatePageTitle(sectionId);
+
+        // Close sidebar on mobile
+        if (window.innerWidth <= 1200) {
+          document.getElementById("sidebar").classList.remove("active");
+        }
+      };
+
+      // Update current date
+      function updateCurrentDate() {
+        const now = new Date();
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        };
+        const dateString = now.toLocaleDateString("id-ID", options);
+        document.getElementById("currentDate").textContent = dateString;
+      }
+
+      // Show notification
+      function showNotification(message, type = "info") {
+        // Remove existing notification
+        const existingNotification = document.querySelector(".custom-notification");
+        if (existingNotification) {
+          existingNotification.remove();
+        }
+
+        // Create notification
+        const notification = document.createElement("div");
+        notification.className = "custom-notification";
+        notification.style.cssText = `
+                position: fixed;
+                top: 30px;
+                right: 30px;
+                background: ${type === "success" ? "#00a86b" : type === "error" ? "#e74c3c" : "#3498db"};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: var(--shadow-hover);
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                animation: slideIn 0.3s ease-out;
+                max-width: 400px;
+            `;
+
+        notification.innerHTML = `
+                <i class="fas fa-${type === "success" ? "check-circle" : type === "error" ? "exclamation-circle" : "info-circle"}"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" style="margin-left: auto; background: none; border: none; color: white; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+        document.body.appendChild(notification);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+          if (notification.parentElement) {
+            notification.remove();
+          }
+        }, 5000);
+
+        // Add CSS for animation
+        const style = document.createElement("style");
+        style.textContent = `
+                @keyframes slideIn {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+            `;
+        document.head.appendChild(style);
+      }
+
+      // Format Rupiah
+      function formatRupiah(amount) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        }).format(amount);
+      }
+
+      // Get time ago
+      function getTimeAgo(date) {
+        const now = new Date();
+        const diffInSeconds = Math.floor((now - date) / 1000);
+
+        if (diffInSeconds < 60) {
+          return "baru saja";
+        } else if (diffInSeconds < 3600) {
+          const minutes = Math.floor(diffInSeconds / 60);
+          return `${minutes} menit lalu`;
+        } else if (diffInSeconds < 86400) {
+          const hours = Math.floor(diffInSeconds / 3600);
+          return `${hours} jam lalu`;
+        } else {
+          const days = Math.floor(diffInSeconds / 86400);
+          return `${days} hari lalu`;
+        }
+      }
+
+      // Pulse animation
+      const style = document.createElement("style");
+      style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+        `;
+      document.head.appendChild(style);
+    </script>
+  </body>
+</html>
